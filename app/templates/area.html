@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block content %}
+<p><a href="/areas">&larr; All research interests</a></p>
+<h2 id="area-title">{{ area.name }}</h2>
+<p>{{ area.description }}<br><small>Keywords: {{ area.keywords | join(", ") }}</small></p>
+
+<form action="/ui/areas/{{ area.id }}/upload" method="post" enctype="multipart/form-data" class="inline">
+  <input id="pdf-files" type="file" name="files" accept="application/pdf" multiple required>
+  <button id="upload-pdf" type="submit">Screen papers</button>
+  <a href="/api/areas/{{ area.id }}/papers.csv">Download CSV</a>
+</form>
+{% if added %}<p id="added">{{ added }} paper(s) screened.</p>{% endif %}
+{% for e in errors %}<p class="error">{{ e }}</p>{% endfor %}
+
+<div id="papers">
+{% for p in papers %}
+{% set v = p.verdict | lower %}
+<div class="lit {{ v }} lit-row">
+  <h3>{{ p.title }}</h3>
+  <p><span class="badge v-{{ v }}">{{ {"high": "Read first", "medium": "Skim", "low": "Probably skip"}[v] }}</span>
+     fit {{ p.relevance }}/100 &middot; matched: {{ p.matched_keywords | join(", ") or "none" }}</p>
+  <dl>
+    <dt>Topic</dt><dd>{{ p.topic }}</dd>
+    <dt>Year</dt><dd>{{ p.year or "?" }}</dd>
+    <dt>Type</dt><dd>{{ p.pub_type }}</dd>
+    <dt>Works</dt><dd>{{ p.works }}</dd>
+    <dt>Results</dt><dd>{{ p.results }}</dd>
+    <dt>Limitations / future work</dt><dd>{{ p.limitations }}</dd>
+  </dl>
+  <form action="/ui/literature/{{ p.id }}/delete" method="post" class="inline">
+    <small>{{ p.source_filename }}</small>{% if pdfs.get(p.id) %} <a href="/api/files/{{ pdfs[p.id] }}/download">Open PDF</a>{% endif %}
+    <input type="hidden" name="area_id" value="{{ area.id }}"><button type="submit">Remove</button>
+  </form>
+</div>
+{% else %}<p>No papers screened yet. Upload a PDF above.</p>{% endfor %}
+</div>
+<p class="hint">Extraction is automatic and approximate: check the details before relying on them. Papers are ranked best fit first.</p>
+{% endblock %}
