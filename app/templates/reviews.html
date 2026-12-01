@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Reviewer feedback</h2>
+<p>Reviews appear after a decision (revision, accepted, or rejected). Filter by status (default: rejected, so you can reuse feedback when reworking).</p>
+<p id="status-filter">
+  {% for s in statuses %}<a class="card{% if s == status %} active{% endif %}" href="/reviews?status={{ s }}">{{ s }}</a> {% endfor %}
+  <a class="card{% if not status %} active{% endif %}" href="/reviews?status=all">all</a>
+</p>
+<table id="reviews">
+  <tr><th>Paper</th><th>Reviewer</th><th>Comment</th><th>Addressed</th></tr>
+  {% for title, r in rows %}
+  <tr class="review-row"><td><a href="/papers/{{ r.paper_id }}">{{ title }}</a></td><td>{{ r.reviewer }}</td>
+      <td>{{ r.comment }}</td><td>{{ "yes" if r.addressed else "no" }}</td></tr>
+  {% else %}<tr><td colspan="4">No review comments for this filter.</td></tr>{% endfor %}
+</table>
+{% endblock %}

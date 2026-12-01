@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block content %}
+<h2 id="paper-title">{{ paper.title }}</h2>
+<p>{{ paper.venue }}, {{ paper.year }} &middot; Authors: {{ paper.authors | join(", ") }}</p>
+<p>Status: <span class="badge" id="current-status">{{ paper.status.value }}</span></p>
+
+{% if next_statuses %}
+<form class="inline" action="/ui/papers/{{ paper.id }}/status" method="post">
+  <select id="status-select" name="status">
+    {% for s in next_statuses %}<option value="{{ s }}">{{ s }}</option>{% endfor %}
+  </select>
+  <button id="change-status" type="submit">Change status</button>
+</form>
+{% endif %}
+
+<h3>Deadlines</h3>
+<ul>
+  {% for d in deadlines %}<li class="deadline-item">{{ d.label }} &mdash; {{ d.due_date }}</li>
+  {% else %}<li>No deadlines yet.</li>{% endfor %}
+</ul>
+<form class="inline" action="/ui/papers/{{ paper.id }}/deadlines" method="post">
+  <input id="deadline-label" name="label" placeholder="Label (e.g. Full paper)" required>
+  <input id="deadline-date" name="due_date" type="date" required>
+  <button id="add-deadline" type="submit">Add deadline</button>
+</form>
+
+<h3>Tasks ({{ progress }}% done)</h3>
+<ul>
+  {% for t in tasks %}<li class="task-item">{{ t.title }} ({{ t.assignee }}){% if t.done %} &#10003;{% else %}
+    <form style="display:inline" action="/ui/tasks/{{ t.id }}/done" method="post"><input type="hidden" name="paper_id" value="{{ paper.id }}"><button class="done-task" type="submit">Done</button></form>{% endif %}</li>
+  {% else %}<li>No tasks yet.</li>{% endfor %}
+</ul>
+<form class="inline" action="/ui/papers/{{ paper.id }}/tasks" method="post">
+  <input id="task-title" name="title" placeholder="Task" required>
+  <input id="task-assignee" name="assignee" placeholder="Assignee" required>
+  <button id="add-task" type="submit">Add task</button>
+</form>
+
+<h3 id="documents">Documents (drafts, final PDF, datasets, code)</h3>
+<ul id="file-list">
+  {% for f in files %}<li class="file-item"><span class="badge">{{ f.doc_type }}</span>
+    <a href="/api/files/{{ f.id }}/download">{{ f.filename }}</a>
+    <form style="display:inline" action="/ui/files/{{ f.id }}/delete" method="post"><input type="hidden" name="paper_id" value="{{ paper.id }}"><button type="submit">Delete</button></form></li>
+  {% else %}<li>No documents saved yet.</li>{% endfor %}
+</ul>
+<form class="inline" action="/ui/papers/{{ paper.id }}/files" method="post" enctype="multipart/form-data">
+  <input id="doc-file" type="file" name="file" required>
+  <select name="doc_type">{% for t in doc_types %}<option value="{{ t }}">{{ t }}</option>{% endfor %}</select>
+  <button id="add-file" type="submit">Save document</button>
+</form>
+
+{% if reviews_open %}
+<h3>Review comments ({{ unaddressed }} unaddressed)</h3>
+<ul id="review-list">
+  {% for r in reviews %}<li class="review-item"><b>{{ r.reviewer }}:</b> {{ r.comment }}{% if r.addressed %} &#10003;{% else %}
+    <form style="display:inline" action="/ui/reviews/{{ r.id }}/addressed" method="post"><input type="hidden" name="paper_id" value="{{ paper.id }}"><button type="submit">Mark addressed</button></form>{% endif %}</li>
+  {% else %}<li>No review comments.</li>{% endfor %}
+</ul>
+<form class="inline" action="/ui/papers/{{ paper.id }}/reviews" method="post">
+  <input id="review-reviewer" name="reviewer" placeholder="Reviewer (e.g. Reviewer 1)" required>
+  <input id="review-comment" name="comment" placeholder="Comment" size="50" required>
+  <button id="add-review" type="submit">Add comment</button>
+</form>
+<details><summary>Import reviews from text or a document (.txt / .docx / .pdf)</summary>
+  <form action="/ui/papers/{{ paper.id }}/reviews/import" method="post" enctype="multipart/form-data">
+    <p><textarea id="review-text" name="text" rows="6" cols="80" placeholder="Paste the reviews here (Reviewer 1 ..., Reviewer 2 ...)"></textarea></p>
+    <p>or file: <input type="file" name="file" accept=".txt,.docx,.pdf"></p>
+    <button id="import-reviews" type="submit">Import reviews</button>
+  </form>
+</details>
+
+{% else %}
+<h3>Review comments</h3>
+<p id="reviews-locked" class="hint">Reviews appear once a decision arrives (revision, accepted, or rejected).</p>
+{% endif %}
+
+<h3>Recent notifications</h3>
+<ul id="notifications">
+  {% for n in notifications %}<li>{{ n.subject }}</li>{% else %}<li>None.</li>{% endfor %}
+</ul>
+{% endblock %}

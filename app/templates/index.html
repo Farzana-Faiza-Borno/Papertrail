@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>My Works</h2>
+<p class="hint">All your research works: save drafts/PDFs/datasets per work, track deadlines &amp; tasks, and view <a href="/reviews">reviewer feedback</a> after decisions.</p>
+<div class="cards" id="summary">
+  <a class="card{% if not group %} active{% endif %}" href="/">All ({{ summary.total }})</a>
+  {% for key, info in groups.items() %}
+  <a class="card{% if group == key %} active{% endif %}" id="group-{{ key }}" href="/?group={{ key }}">{{ info[0] }} ({{ summary[key] }})</a>
+  {% endfor %}
+</div>
+
+<h3>Due soon (next 14 days)</h3>
+<ul id="due-soon">
+  {% for d in due %}
+  <li class="due-item{% if d.days_left <= 3 %} soon{% endif %}">[{{ d.kind }}] {{ d.title }} &mdash; {{ d.label }}: {{ d.due_date }} ({{ d.days_left }} day(s) left)</li>
+  {% else %}<li>Nothing due soon.</li>{% endfor %}
+</ul>
+
+<h3>{{ groups[group][0] if group else "All papers" }}</h3>
+{% if error %}<p class="error" id="error">{{ error }}</p>{% endif %}
+<form class="inline" action="/ui/papers" method="post">
+  <input id="title" name="title" placeholder="Title" required>
+  <input id="venue" name="venue" placeholder="Venue (e.g. SPICSCON 2026)" required>
+  <input id="year" name="year" type="number" placeholder="Year" value="2026" required>
+  <input id="authors" name="authors" placeholder="Authors, comma separated, in order" required>
+  <button id="add-paper" type="submit">Add paper</button>
+</form>
+<table>
+  <tr><th>Title</th><th>Venue</th><th>Year</th><th>Status</th><th>Docs &amp; PDFs</th></tr>
+  {% for p in papers %}
+  <tr class="paper-row">
+    <td><a href="/papers/{{ p.id }}">{{ p.title }}</a></td>
+    <td>{{ p.venue }}</td><td>{{ p.year }}</td><td><span class="badge">{{ p.status.value }}</span></td>
+    <td><a href="/papers/{{ p.id }}#documents">{{ file_counts.get(p.id, 0) }} file(s) &middot; Upload / Manage</a></td>
+  </tr>
+  {% else %}
+  <tr><td colspan="5">No papers here yet.</td></tr>
+  {% endfor %}
+</table>
+
+<h3>Recent notifications</h3>
+<ul id="home-notifications">
+  {% for n in notifications %}<li>{{ n.subject }}</li>{% else %}<li>None.</li>{% endfor %}
+</ul>
+{% endblock %}

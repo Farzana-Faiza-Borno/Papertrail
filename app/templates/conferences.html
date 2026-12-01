@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Conference watchlist</h2>
+<p>Add conferences you may want to join. Conferences marked <b>participate</b> trigger reminders before their deadlines.</p>
+{% if error %}<p class="error" id="error">{{ error }}</p>{% endif %}
+<form class="inline" action="/ui/conferences" method="post">
+  <input id="conf-name" name="name" placeholder="Conference name" required>
+  <input id="conf-url" name="url" placeholder="Website (optional)">
+  <label>Abstract due <input id="conf-abstract" name="abstract_deadline" type="date"></label>
+  <label>Full paper due <input id="conf-paper" name="paper_deadline" type="date"></label>
+  <label>Event date <input id="conf-event" name="event_date" type="date"></label>
+  <label><input id="conf-interested" name="interested" type="checkbox" value="1"> I want to participate</label>
+  <button id="add-conference" type="submit">Add conference</button>
+</form>
+<table id="conferences">
+  <tr><th>Conference</th><th>Next deadline</th><th>Abstract</th><th>Full paper</th><th>Event</th><th>Participate?</th><th></th></tr>
+  {% for c, nxt, today in conferences %}
+  <tr class="conf-row">
+    <td>{% if c.url %}<a href="{{ c.url }}">{{ c.name }}</a>{% else %}{{ c.name }}{% endif %}</td>
+    <td>{% if nxt %}{{ nxt[0] }}: {{ nxt[1] }} ({{ (nxt[1] - today).days }} day(s) left){% else %}no upcoming deadline{% endif %}</td>
+    <td>{{ c.abstract_deadline or "-" }}</td><td>{{ c.paper_deadline or "-" }}</td><td>{{ c.event_date or "-" }}</td>
+    <td><form action="/ui/conferences/{{ c.id }}/interest" method="post">
+      <input type="hidden" name="interested" value="{{ 0 if c.interested else 1 }}">
+      <button class="toggle-interest" type="submit">{{ "Yes - click to stop" if c.interested else "No - click to join" }}</button></form></td>
+    <td><form action="/ui/conferences/{{ c.id }}/delete" method="post"><button type="submit">Remove</button></form></td>
+  </tr>
+  {% else %}<tr><td colspan="7">No conferences yet.</td></tr>{% endfor %}
+</table>
+{% endblock %}

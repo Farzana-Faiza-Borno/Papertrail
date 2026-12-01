@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Literature screener</h2>
+<p>Step 1: describe the research you want to do (once). Step 2: upload papers (PDF). PaperTrail reads only the
+abstract, introduction, conclusion, limitations and future work, fills in the details, and tells you which papers are worth reading.</p>
+{% if error %}<p class="error" id="error">{{ error }}</p>{% endif %}
+<h3>My research interests</h3>
+<ul>
+  {% for a in areas %}<li class="area-item"><a href="/areas/{{ a.id }}">{{ a.name }}</a> &mdash; {{ a.keywords | join(", ") }}</li>
+  {% else %}<li>No research interest yet. Create one below, e.g. <i>Name:</i> HCV + explainable AI, <i>Keywords:</i> hcv, xai, liver, shap.</li>{% endfor %}
+</ul>
+<h3>New research interest</h3>
+<form class="inline" action="/ui/areas" method="post">
+  <input id="area-name" name="name" placeholder="Name (e.g. TB detection)" required>
+  <input id="area-desc" name="description" placeholder="One-sentence description of your planned work" size="40">
+  <input id="area-keywords" name="keywords" placeholder="Keywords, comma separated" size="40" required>
+  <button id="add-area" type="submit">Create</button>
+</form>
+{% endblock %}
