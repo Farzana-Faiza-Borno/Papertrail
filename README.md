@@ -1,6 +1,6 @@
 # PaperTrail
 
-A research paper and deadline manager for student research teams.
+A research paper and deadline manager for personal research workflows and literature screening.
 Built for **CSE 3206 – Software Engineering Sessional (Lab 6, CO4)**, RUET.
 
 Track papers (author order, venue, status), conference deadlines, team tasks and reviewer comments in one place,
