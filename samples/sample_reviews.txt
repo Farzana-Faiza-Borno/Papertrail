@@ -1,0 +1,13 @@
+Dear authors, thank you for submitting your work to the conference. Unfortunately the program committee could not accept your paper. The reviews are below.
+
+Reviewer 1
+The idea is interesting but the dataset is too small to support the claims.
+Please compare with at least two recent baselines.
+
+Reviewer 2: The English needs improvement and the figures are hard to read.
+The related work section is missing key papers from 2023.
+
+Reviewer #3 - The method is sound. However, there is no statistical significance test and no ablation study.
+
+Meta-Reviewer
+Rejected. Major concerns: small dataset, missing baselines, no ablation.
